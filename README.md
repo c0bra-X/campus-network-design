@@ -111,7 +111,3 @@ The full implementation in Packet Tracer:
 - Departmental ACLs filter IPv4 only.
 - The server switch, the firewall and the edge router are single devices.
 - Simple shared lab passwords; production would use unique credentials and centralized AAA.
-
-## Team
-
-Built as a group project for COE 444 (Network Design) at King Fahd University of Petroleum & Minerals by **Hussein Hardan**, **Abdulrahman Alhendawi** and **Talal Alshammari**.
