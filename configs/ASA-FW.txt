@@ -1,0 +1,105 @@
+ASA Version 9.6(1)
+!
+hostname ASA-FW
+domain-name campus.local
+enable password 4IncP7vTjpaba2aF encrypted
+names
+!
+interface GigabitEthernet1/1
+ nameif outside
+ security-level 0
+ ip address 203.0.113.1 255.255.255.248
+!
+interface GigabitEthernet1/2
+ nameif inside
+ security-level 100
+ ip address 10.255.1.2 255.255.255.252
+!
+interface GigabitEthernet1/3
+ nameif dmz
+ security-level 50
+ ip address 10.200.200.1 255.255.255.0
+!
+interface GigabitEthernet1/4
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface GigabitEthernet1/5
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface GigabitEthernet1/6
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface GigabitEthernet1/7
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface GigabitEthernet1/8
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface Management1/1
+ management-only
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+object network DMZ-WEB
+ host 10.200.200.10
+ nat (dmz,outside) static 203.0.113.3
+object network INSIDE-NET
+ subnet 10.0.0.0 255.0.0.0
+ nat (inside,outside) dynamic interface
+!
+route outside 0.0.0.0 0.0.0.0 203.0.113.2 1
+route inside 10.0.0.0 255.0.0.0 10.255.1.1 1
+!
+access-list OUTSIDE-IN extended permit tcp any host 10.200.200.10 eq www
+access-list OUTSIDE-IN extended permit icmp any any echo-reply
+access-list DMZ-IN extended permit icmp any any echo-reply
+access-list DMZ-IN extended permit tcp host 10.200.200.10 eq www 10.0.0.0 255.0.0.0
+access-list DMZ-IN extended deny ip any 10.0.0.0 255.0.0.0
+access-list DMZ-IN extended permit ip any any
+!
+!
+access-group OUTSIDE-IN in interface outside
+access-group DMZ-IN in interface dmz
+aaa authentication ssh console LOCAL
+!
+username cisco password 4IncP7vTjpaba2aF encrypted
+!
+class-map inspection_default
+ match default-inspection-traffic
+!
+policy-map type inspect dns preset_dns_map
+ parameters
+  message-length maximum 512
+policy-map global_policy
+ class inspection_default
+  inspect dns preset_dns_map
+  inspect ftp 
+  inspect icmp 
+  inspect tftp 
+!
+service-policy global_policy global
+!
+telnet timeout 5
+ssh 10.1.99.0 255.255.255.0 inside
+ssh 10.2.99.0 255.255.255.0 inside
+ssh timeout 5
+!
+!
+!

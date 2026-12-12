@@ -1,0 +1,105 @@
+!
+version 15.4
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+service password-encryption
+!
+hostname R-EDGE
+!
+!
+!
+enable secret 5 $1$mERr$hx5rVt7rPNoS4wqbXKX7m0
+!
+!
+!
+!
+!
+!
+ip cef
+ipv6 unicast-routing
+!
+no ipv6 cef
+!
+!
+!
+username cisco secret 5 $1$mERr$hx5rVt7rPNoS4wqbXKX7m0
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+ip ssh version 2
+no ip domain-lookup
+ip domain-name campus.local
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface GigabitEthernet0/0/0
+ ip address 10.255.1.1 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/0/1
+ ip address 10.255.0.1 255.255.255.252
+ duplex auto
+ speed auto
+ ipv6 address 2001:DB8:ACAD:FF01::1/64
+ ipv6 ospf 1 area 0
+!
+interface GigabitEthernet0/0/2
+ ip address 10.255.0.5 255.255.255.252
+ duplex auto
+ speed auto
+ ipv6 address 2001:DB8:ACAD:FF02::1/64
+ ipv6 ospf 1 area 0
+!
+router ospf 1
+ router-id 10.255.255.1
+ log-adjacency-changes
+ network 10.255.0.0 0.0.0.255 area 0
+ default-information originate
+!
+ipv6 router ospf 1
+ router-id 10.255.255.1
+ default-information originate
+ log-adjacency-changes
+!
+ip classless
+ip route 0.0.0.0 0.0.0.0 10.255.1.2 
+!
+ip flow-export version 9
+!
+!
+access-list 10 permit 10.1.99.0 0.0.0.255
+access-list 10 permit 10.2.99.0 0.0.0.255
+!
+banner motd #Authorized access only. Disconnect now if you are not authorized.#
+!
+!
+!
+!
+line con 0
+ password 7 0822455D0A16
+ login
+!
+line aux 0
+!
+line vty 0 4
+ access-class 10 in
+ login local
+ transport input ssh
+!
+!
+!
+end
